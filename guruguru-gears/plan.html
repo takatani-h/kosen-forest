@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あつまれ高専の森 - ぐるぐる歯車</title>
+<style>
+  :root {
+    --fg: #1f2328;
+    --muted: #57606a;
+    --border: #d0d7de;
+    --bg: #ffffff;
+    --code-bg: #f6f8fa;
+    --accent: #0969da;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+                 "Yu Gothic", Meiryo, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.75;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 5rem;
+  }
+  h1, h2, h3, h4 { line-height: 1.3; font-weight: 700; }
+  h1 { font-size: 2rem; border-bottom: 2px solid var(--border); padding-bottom: .3em; margin-top: 0; }
+  h2 { font-size: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: .3em; margin-top: 2.2em; }
+  h3 { font-size: 1.25rem; margin-top: 2em; }
+  h4 { font-size: 1.05rem; margin-top: 1.8em; color: var(--fg); }
+  p { margin: .6em 0; }
+  ul { margin: .4em 0; padding-left: 1.5em; }
+  li { margin: .25em 0; }
+  li > ul { margin: .25em 0; }
+  strong { font-weight: 700; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2.2em 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    padding: .15em .35em;
+    border-radius: 4px;
+    font-size: .9em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1em;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; font-size: .85em; }
+  img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; display: block; margin: 1em 0; }
+  table { border-collapse: collapse; margin: 1em 0; width: 100%; font-size: .95em; }
+  th, td { border: 1px solid var(--border); padding: .4em .7em; text-align: left; }
+  th { background: var(--code-bg); font-weight: 700; }
+  tr:nth-child(even) td { background: #fafbfc; }
+</style>
+</head>
+<body>
+
+<h1>あつまれ高専の森</h1>
+
+<h2>ぐるぐる歯車</h2>
+
+<p>3Dプリントした歯車をたくさん組み合わせて回せる、子供向けの展示物。歯車は付け替えて組み合わせを変えられる。</p>
+
+<h3>企画の前提</h3>
+
+<ul>
+  <li>子供が遊ぶ展示なので歯車は大きくする（連動して土台も大きくなる）</li>
+  <li>予算は1万円</li>
+  <li>3Dプリンタは購入済み: Bambu Lab A1 mini x2、P1S x3</li>
+  <li>フィラメントは 1kg x 5ロールくらい在庫あり</li>
+</ul>
+
+<hr>
+
+<h3>決まったこと（設計方針）</h3>
+
+<h4>土台</h4>
+
+<ul>
+  <li><strong>SUS430 鋼板（磁性ステンレス）を土台にする</strong>
+    <ul>
+      <li>採用品: SUS430 <strong>400×600×t1</strong>（¥4300）</li>
+      <li>SUS430 は強磁性体なので磁石が付く。<strong>SUS304 などの非磁性ステンレスは不可</strong></li>
+      <li>t1 は薄くてたわむので、<strong>合板/MDF を裏当てして剛性を確保</strong>する（厚い鋼板を買うより安く済む）</li>
+      <li>1mm 厚は磁石の吸着が飽和でやや目減りする点に注意（→ 磁石サイズで担保）</li>
+    </ul>
+  </li>
+  <li>鋼板に <strong>3Dプリントのガイド（オーバーレイ）を被せ、取り付け位置を離散化</strong>する
+    <ul>
+      <li>鋼板自体には穴を開けない（穴はオーバーレイ側）。磁石が鋼板に届くよう、オーバーレイに窓を設ける</li>
+    </ul>
+  </li>
+  <li>取り付け格子の <strong>ピッチは 20mm</strong></li>
+</ul>
+
+<h4>ベースオーバーレイのレイアウト</h4>
+
+<ul>
+  <li>レイアウトの可視化: <code>LayoutSketch.png</code>（元データ <code>LayoutSketch.afdesign</code> / <code>LayoutSketch.pdf</code>）</li>
+</ul>
+
+<img src="LayoutSketch.png" alt="ベースオーバーレイと歯車のレイアウト">
+
+<ul>
+  <li><strong>オーバーレイは 600×400</strong>（SUS430 400×600 の鋼板全面を覆うサイズ）
+    <ul>
+      <li>20mm ピッチの格子で <strong>30×20 マス（格子点 31×21）</strong> に離散化される</li>
+    </ul>
+  </li>
+  <li>図中の円は各歯車の<strong>ピッチ円</strong>（m=8 なので PD = 8×Z = <strong>80 / 120 / 160 / 200 / 240 mm</strong>）
+    <ul>
+      <li>縮尺どおりに描いてあるので、歯車どうしの相対サイズと占有面積の感覚をつかむためのもの</li>
+      <li>5サイズ（Z10・Z15・Z20・Z25・Z30）を各1個ずつ配置した例</li>
+    </ul>
+  </li>
+  <li>用途: 鋼板全面に対して歯車がどのくらいの大きさ・密度で載るかの当たり付け。実際のかみ合い配置は「かみ合いの規則」の中心間距離に従って格子点上に並べる</li>
+</ul>
+
+<h4>軸・取り付け</h4>
+
+<ul>
+  <li>構成は「<strong>固定の軸土台＋その上で歯車が空転</strong>」。軸（土台）は回らず、歯車だけが軸上で回る
+    <ul>
+      <li>これにより、磁石が鋼板に擦れる<strong>摩擦ブレーキ問題が起きない</strong>（磁石は回らない土台側にある）</li>
+      <li>回転すべり面は「歯車のボア ↔ 固定軸」。<strong>首振り対策は歯車のボア長</strong>（≈ 軸径の2〜2.5倍）で稼ぐ</li>
+      <li>歯車が軸から抜けないよう、軸先に<strong>抜け止めキャップ/クリップ</strong>が必要</li>
+    </ul>
+  </li>
+</ul>
+
+<pre><code>[鋼板]─[壁0.6]─[φ8磁石]│軸土台(回らない)│[軸ポスト]──[歯車(空転)]──[抜け止め]
+        裏面(中心)                表面(中心)</code></pre>
+
+<ul>
+  <li><strong>磁石はネオジム φ8 × t2 ソリッドを1個</strong>、土台の<strong>裏面（鋼板側）中心</strong>に埋め込む
+    <ul>
+      <li>磁石と鋼板の間のフィラメント壁は <strong>0.6mm</strong>（径の7.5%、損は小さい）</li>
+      <li>保持力の見積もり: 素 1.0kgf → 1mm鋼板(×0.5) → 壁0.6mm(×0.8) ≈ <strong>0.4kgf</strong>。<strong>実測で要確認</strong>（弱ければ t を増やす or 2枚重ね）</li>
+      <li>役割は「板に垂直な抜け止め」のみ。重さ・ラジアル・傾きはピンが担当</li>
+      <li>φ8 は誤飲サイズなので<strong>確実に埋め込み＋接着</strong>して脱落させない</li>
+      <li>磁石（裏面中心）と軸ポスト（表面中心）は板を挟んで反対面なので干渉しない</li>
+    </ul>
+  </li>
+  <li><strong>ラジアル方向の力は、軸が（オーバーレイの）ガイド穴に挿さる幾何拘束で受ける</strong></li>
+  <li><strong>土台のフットプリントは最大 3x3（9穴）</strong>
+    <ul>
+      <li>最小ピッチ（10T+10T = 80mm = 4マス）でも隣の土台と干渉しない最大サイズ（間に1穴空く）</li>
+      <li>5x5 にすると最小配置で隣と穴を奪い合うため不可</li>
+    </ul>
+  </li>
+  <li><strong>固定は中心のピッチ穴（軸用）＋上下左右の計5穴（十字）にピンを挿して止める</strong>
+    <ul>
+      <li>外周ピンで首振り（傾き・モーメント）を抑える</li>
+      <li>※「中心＋上下の5穴」を十字（±1）と解釈。縦一列（±2）だと縦に隣接した土台と干渉するため避ける</li>
+    </ul>
+  </li>
+</ul>
+
+<h4>歯車諸元</h4>
+
+<ul>
+  <li>モジュール <strong>m = 8</strong></li>
+  <li>圧力角 20°（標準）</li>
+  <li><strong>バックラッシュ 0.5mm（仮決め）</strong> … テスト印刷で実測して確定する</li>
+  <li><strong>歯厚（面幅）10mm</strong>。ただし<strong>ハブは 10mm より厚く</strong>して軸受け長さを稼ぐ（首振り対策）</li>
+  <li><strong>歯数 Z = 10, 15, 20, 25, 30</strong>（5の倍数）
+    <ul>
+      <li>外径 OD = 8×(Z+2) = <strong>96 / 136 / 176 / 216 / 256 mm</strong></li>
+      <li>20T まで A1 mini（180角）、25T・30T は P1S（256角）に収まる</li>
+    </ul>
+  </li>
+</ul>
+
+<h4>かみ合いの規則</h4>
+
+<ul>
+  <li>5の倍数の歯数に揃えると、<code>中心間距離 = 4×(Z₁+Z₂)</code> が常に20の倍数になり、20mm格子に全ペアが乗る</li>
+  <li><strong>離すマス数 = (Z₁ + Z₂) ÷ 5</strong>（必ず整数）</li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th>組合せ</th><th>マス</th><th>距離</th><th></th><th>組合せ</th><th>マス</th><th>距離</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>10+10</td><td>4</td><td>80</td><td></td><td>20+20</td><td>8</td><td>160</td></tr>
+    <tr><td>10+15</td><td>5</td><td>100</td><td></td><td>20+25</td><td>9</td><td>180</td></tr>
+    <tr><td>10+20</td><td>6</td><td>120</td><td></td><td>20+30</td><td>10</td><td>200</td></tr>
+    <tr><td>10+25</td><td>7</td><td>140</td><td></td><td>25+25</td><td>10</td><td>200</td></tr>
+    <tr><td>10+30</td><td>8</td><td>160</td><td></td><td>25+30</td><td>11</td><td>220</td></tr>
+    <tr><td>15+15</td><td>6</td><td>120</td><td></td><td>30+30</td><td>12</td><td>240</td></tr>
+    <tr><td>15+20</td><td>7</td><td>140</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>15+25</td><td>8</td><td>160</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>15+30</td><td>9</td><td>180</td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h3>確認事項・未決</h3>
+
+<ul>
+  <li><strong>テスト印刷中</strong>: m=8 / 歯厚10mm / Z=10,20 / ハブなし で様子見
+    <ul>
+      <li>見る点: ①正しい中心間距離で噛むか（10+20=120mm） ②噛み込み or ガタ ③首振り ④エレファントフット ⑤軸穴（ボア）の回り</li>
+      <li>結果から <strong>バックラッシュ値・歯車ボア長（軸受け長さ）</strong> を確定する</li>
+    </ul>
+  </li>
+  <li><strong>磁石の保持力検証</strong>: 1mm SUS430＋壁0.6mm＋φ8×t2 ×1 で、引き剝がし力と「遊んでて外れないか」を実測。弱ければ t増 or 2枚重ね</li>
+  <li>合板/MDF 裏当ての具体（厚み・固定方法）</li>
+  <li>ガイドオーバーレイの設計: 穴は丸穴でOK（軸土台は回らないので回り止め不要）／磁石窓／タイル分割と位置合わせ</li>
+  <li>抜け止めキャップ/クリップの方式、付け替えの単位（軸土台ごと移動 or 歯車だけ差し替え）</li>
+  <li>指挟み対策（噛み合い部のガード）</li>
+  <li>予算内訳（鋼板¥4300＋磁石＋木材＋ピン類で1万円に収まるか）、ベアリングの要否</li>
+</ul>
+
+</body>
+</html>

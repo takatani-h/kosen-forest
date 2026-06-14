@@ -1,0 +1,8 @@
+# Affinity Designer / Dropbox
+*.afdesign~lock~:com.dropbox.ignored
+
+# WSL / Windows
+*:Zone.Identifier
+
+# macOS
+.DS_Store
